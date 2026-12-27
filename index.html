@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Construction Submittal Cover Sheet &amp; PDF Packet Merger</title>
+  <meta name="description" content="Auto-generate a cover sheet, table of contents, and review stamp—then merge your cut sheets into one GC-ready PDF in 60 seconds. 100% free, runs in your browser." />
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --navy-deep: #0b162c;
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --blue: #0284c7;
+      --blue-hover: #0369a1;
+      --orange: #f97316;
+      --amber: #f59e0b;
+      --amber-soft: #fcd34d;
+      --green: #4ade80;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #dc2626;
+      --radius: 10px;
+      --container: 960px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 72px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       ARCHITECTURAL BLUEPRINT HERO BANNER
+       ========================================================================= */
+    header {
+      position: relative;
+      background-color: var(--navy-deep);
+      background-image:
+        radial-gradient(circle at 78% 50%, rgba(56, 189, 248, 0.14) 0%, rgba(11, 22, 44, 0) 58%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size:
+        100% 100%,
+        100px 100px,
+        100px 100px,
+        20px 20px,
+        20px 20px;
+      color: #ffffff;
+      border-left: 7px solid var(--orange);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+
+    .header-inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 40px 24px 42px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--amber-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 16px;
+      line-height: 1.55;
+      max-width: 540px;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .trust-item svg {
+      width: 15px;
+      height: 15px;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    .hero-visual {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .hero-visual svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE
+       ========================================================================= */
+    main {
+      max-width: var(--container);
+      margin: 28px auto 0;
+      padding: 0 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--navy-deep);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      padding-left: 36px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 74px;
+    }
+
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #f8fafc;
+      min-height: 41px;
+    }
+
+    .logo-upload-row input[type="file"] {
+      font-size: 13px;
+      max-width: 100%;
+    }
+
+    .logo-preview {
+      max-height: 36px;
+      max-width: 120px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px;
+      display: none;
+      background: #ffffff;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius);
+      background: #f8fafc;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--blue);
+      background: #e0f2fe;
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+      color: var(--navy);
+    }
+
+    .dropzone span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .file-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .file-order {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 24px;
+    }
+
+    .file-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-title-input {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      border-radius: 5px;
+      margin-bottom: 3px;
+    }
+
+    .file-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-icon:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-icon.remove {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-icon.remove:hover {
+      background: #fee2e2;
+    }
+
+    /* Action Bar */
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-left: 36px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 26px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .status-box {
+      margin-top: 16px;
+      margin-left: 36px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .status-box.success {
+      display: block;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .status-box.error {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    /* =========================================================================
+       PRO WAITLIST CARD (Matches Blueprint Header Aesthetic)
+       ========================================================================= */
+    .waitlist-card {
+      background-color: var(--navy-deep);
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: #ffffff;
+      border: 1px solid #1e293b;
+      border-left: 5px solid var(--orange);
+      border-radius: var(--radius);
+      padding: 30px 28px;
+      margin-top: 28px;
+    }
+
+    .waitlist-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+
+    .waitlist-card p {
+      color: #cbd5e1;
+      font-size: 14.5px;
+      margin-bottom: 20px;
+      max-width: 680px;
+    }
+
+    .pro-perks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .perk {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .perk strong {
+      display: block;
+      color: var(--amber-soft);
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .waitlist-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .waitlist-form input[type="email"] {
+      flex: 2;
+      min-width: 220px;
+      border: none;
+    }
+
+    .waitlist-form select {
+      flex: 1;
+      min-width: 170px;
+      border: none;
+    }
+
+    .btn-amber {
+      background: var(--orange);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-amber:hover {
+      background: #ea580c;
+    }
+
+    .waitlist-msg {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--green);
+      display: none;
+    }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 820px) {
+      .header-inner {
+        grid-template-columns: 1fr;
+        padding: 32px 20px 34px;
+      }
+      .hero-visual {
+        display: none;
+      }
+      header h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      main {
+        padding: 0 14px;
+      }
+      .card,
+      .waitlist-card {
+        padding: 20px 18px;
+      }
+      .section-sub,
+      .actions-bar,
+      .status-box {
+        padding-left: 0;
+        margin-left: 0;
+      }
+      .grid,
+      .grid-3,
+      .pro-perks {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ARCHITECTURAL BLUEPRINT HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="hero-copy">
+        <div class="badge">Free Subcontractor Utility</div>
+        <h1>Construction Submittal Cover Sheet &amp; PDF Merger</h1>
+        <p>Auto-generate a cover sheet, table of contents, and review stamp—then merge your cut sheets into one GC-ready PDF in 60 seconds.</p>
+        <div class="trust-strip">
+          <span class="trust-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6.5"/></svg>
+            100% Free — No Login
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6.5"/></svg>
+            Files Never Leave Your Computer
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 10.5 8 14.5 16 6.5"/></svg>
+            No Adobe Acrobat Needed
+          </span>
+        </div>
+      </div>
+
+      <!-- VECTOR ARCHITECTURAL SUBMITTAL DIAGRAM -->
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 340 245" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Blueprint dimension lines & reticles -->
+          <g stroke="#64748b" stroke-width="1" opacity="0.65">
+            <!-- Top horizontal dimension -->
+            <line x1="36" y1="20" x2="162" y2="20"/>
+            <line x1="36" y1="14" x2="36" y2="26"/>
+            <line x1="162" y1="14" x2="162" y2="26"/>
+            <polyline points="42,17 36,20 42,23"/>
+            <polyline points="156,17 162,20 156,23"/>
+
+            <!-- Left vertical dimension -->
+            <line x1="20" y1="34" x2="20" y2="188"/>
+            <line x1="14" y1="34" x2="26" y2="34"/>
+            <line x1="14" y1="188" x2="26" y2="188"/>
+            <polyline points="17,40 20,34 23,40"/>
+            <polyline points="17,182 20,188 23,182"/>
+
+            <!-- Bottom-left CAD target reticle -->
+            <circle cx="38" cy="218" r="8"/>
+            <line x1="24" y1="218" x2="52" y2="218"/>
+            <line x1="38" y1="204" x2="38" y2="232"/>
+
+            <!-- Top-right CAD target reticle -->
+            <circle cx="312" cy="24" r="6"/>
+            <line x1="302" y1="24" x2="322" y2="24"/>
+            <line x1="312" y1="14" x2="312" y2="34"/>
+          </g>
+
+          <!-- Stacked background cut sheets -->
+          <rect x="74" y="68" width="126" height="154" rx="2" fill="#132645" stroke="#475569" stroke-width="1.3"/>
+          <rect x="61" y="56" width="126" height="154" rx="2" fill="#172d50" stroke="#64748b" stroke-width="1.4"/>
+          <rect x="49" y="45" width="126" height="154" rx="2" fill="#1c355c" stroke="#94a3b8" stroke-width="1.5"/>
+
+          <!-- Front Cover Sheet -->
+          <path d="M36 34 H138 L162 58 V188 H36 Z" fill="#1e3a5f" stroke="#f8fafc" stroke-width="2"/>
+          <!-- Folded corner -->
+          <path d="M138 34 V58 H162" fill="#0f172a" stroke="#f8fafc" stroke-width="1.8" stroke-linejoin="round"/>
+
+          <!-- Cover sheet header lines -->
+          <line x1="50" y1="54" x2="112" y2="54" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="50" y1="64" x2="92" y2="64" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- Tilted Architect Approval Stamp -->
+          <g transform="rotate(-14 99 114)">
+            <rect x="61" y="96" width="76" height="34" rx="4" fill="rgba(15, 23, 42, 0.45)" stroke="#cbd5e1" stroke-width="1.6"/>
+            <rect x="65" y="100" width="68" height="26" rx="2" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+            <line x1="74" y1="113" x2="124" y2="113" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- Bottom title block on cover sheet -->
+          <line x1="50" y1="164" x2="82" y2="164" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="50" y1="172" x2="72" y2="172" stroke="#64748b" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="110" y="156" width="42" height="24" stroke="#94a3b8" stroke-width="1.2" fill="none"/>
+          <line x1="110" y1="168" x2="152" y2="168" stroke="#94a3b8" stroke-width="1"/>
+          <line x1="131" y1="156" x2="131" y2="180" stroke="#94a3b8" stroke-width="1"/>
+
+          <!-- Connector flow lines from sheets to right-side icons -->
+          <g stroke="#94a3b8" stroke-width="1.4" fill="none">
+            <polyline points="175,86 218,52 254,52"/>
+            <line x1="187" y1="124" x2="246" y2="124"/>
+            <polyline points="200,164 226,194 254,194"/>
+            <circle cx="218" cy="124" r="3" fill="#0b162c" stroke="#f97316" stroke-width="1.5"/>
+          </g>
+
+          <!-- Top right mini cut-sheet icon -->
+          <g transform="translate(260, 32)">
+            <path d="M0 0 H24 L34 10 V42 H0 Z" fill="#172d50" stroke="#cbd5e1" stroke-width="1.5"/>
+            <path d="M24 0 V10 H34" stroke="#cbd5e1" stroke-width="1.3"/>
+            <line x1="7" y1="18" x2="27" y2="18" stroke="#94a3b8" stroke-width="1.6"/>
+            <line x1="7" y1="25" x2="27" y2="25" stroke="#94a3b8" stroke-width="1.6"/>
+            <line x1="7" y1="32" x2="20" y2="32" stroke="#64748b" stroke-width="1.6"/>
+          </g>
+
+          <!-- Dotted vertical flow indicators -->
+          <line x1="277" y1="82" x2="277" y2="98" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2 4"/>
+          <line x1="277" y1="148" x2="277" y2="164" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2 4"/>
+
+          <!-- Middle right stacked-layers merge icon -->
+          <g transform="translate(251, 102)">
+            <polygon points="26,0 52,13 26,26 0,13" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.7"/>
+            <polyline points="0,21 26,34 52,21" stroke="#cbd5e1" stroke-width="1.6" fill="none"/>
+            <polyline points="0,29 26,42 52,29" stroke="#f97316" stroke-width="1.7" fill="none"/>
+          </g>
+
+          <!-- Bottom right mini cut-sheet icon -->
+          <g transform="translate(260, 172)">
+            <path d="M0 0 H24 L34 10 V42 H0 Z" fill="#172d50" stroke="#cbd5e1" stroke-width="1.5"/>
+            <path d="M24 0 V10 H34" stroke="#cbd5e1" stroke-width="1.3"/>
+            <line x1="7" y1="18" x2="27" y2="18" stroke="#94a3b8" stroke-width="1.6"/>
+            <line x1="7" y1="25" x2="27" y2="25" stroke="#94a3b8" stroke-width="1.6"/>
+            <line x1="7" y1="32" x2="20" y2="32" stroke="#64748b" stroke-width="1.6"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- STEP 1: COVER SHEET DETAILS -->
+    <section class="card">
+      <div class="section-title"><span class="step-num">1</span> Cover Sheet Details</div>
+      <p class="section-sub">Fill in your job info. This automatically formats Page 1 of your submittal packet.</p>
+
+      <div class="grid">
+        <div>
+          <label for="projectName">Project Name *</label>
+          <input type="text" id="projectName" placeholder="e.g., Riverside Medical Plaza" />
+        </div>
+        <div>
+          <label for="projectNumber">Project # / Location</label>
+          <input type="text" id="projectNumber" placeholder="e.g., Job #2026-104 — Austin, TX" />
+        </div>
+
+        <div class="grid-3 full-width">
+          <div>
+            <label for="specSection">Spec Section #</label>
+            <input type="text" id="specSection" placeholder="e.g., 26 51 00 - Lighting" />
+          </div>
+          <div>
+            <label for="submittalNo">Submittal # &amp; Rev</label>
+            <input type="text" id="submittalNo" placeholder="e.g., SUB-004 (Rev 0)" />
+          </div>
+          <div>
+            <label for="submittalDate">Date</label>
+            <input type="date" id="submittalDate" />
+          </div>
+        </div>
+
+        <div>
+          <label for="subcontractor">Submitted By (Your Company)</label>
+          <input type="text" id="subcontractor" placeholder="e.g., Apex Electrical Contractors LLC" />
+        </div>
+        <div>
+          <label for="subContact">Your Contact Name / Email / Phone</label>
+          <input type="text" id="subContact" placeholder="e.g., Mike Ross | mike@apexelectric.com" />
+        </div>
+
+        <div>
+          <label for="gcName">Submitted To (GC / Architect)</label>
+          <input type="text" id="gcName" placeholder="e.g., Turner Construction — Attn: Project Manager" />
+        </div>
+        <div>
+          <label for="logoInput">Company Logo (Optional — PNG or JPG)</label>
+          <div class="logo-upload-row">
+            <input type="file" id="logoInput" accept="image/png, image/jpeg" />
+            <img id="logoPreview" class="logo-preview" alt="Logo preview" />
+          </div>
+        </div>
+
+        <div class="full-width">
+          <label for="notes">Subcontractor Notes / Deviations (Optional)</label>
+          <textarea id="notes" placeholder="e.g., Submitted per plans and specifications dated 11/15/2026. No deviations noted."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: ATTACH CUT SHEETS -->
+    <section class="card">
+      <div class="section-title"><span class="step-num">2</span> Attach Manufacturer Spec / Cut Sheets (PDFs)</div>
+      <p class="section-sub">Drop your product PDFs below. You can rename how each item appears in the Table of Contents and reorder them.</p>
+
+      <div id="dropzone" class="dropzone">
+        <strong>Click to select PDF files or drag &amp; drop them here</strong>
+        <span>Supports multiple PDFs — merged locally in your browser</span>
+        <input type="file" id="pdfInput" accept="application/pdf" multiple style="display: none;" />
+      </div>
+
+      <div id="fileList" class="file-list"></div>
+    </section>
+
+    <!-- STEP 3: GENERATE PACKET -->
+    <section class="card">
+      <div class="section-title"><span class="step-num">3</span> Generate &amp; Download Submittal Packet</div>
+      <p class="section-sub">Your cover sheet (Page 1) will automatically list every attached cut sheet with its exact starting page number.</p>
+
+      <div class="actions-bar">
+        <button id="generateBtn" class="btn-primary">Generate &amp; Download Merged PDF</button>
+        <button id="demoBtn" class="btn-secondary" type="button">Fill Sample Project Info</button>
+      </div>
+
+      <div id="statusBox" class="status-box"></div>
+    </section>
+
+    <!-- PRO WAITLIST DEMAND TEST -->
+    <section class="waitlist-card">
+      <div class="badge">Coming Soon — Pro Library</div>
+      <h2>Tired of hunting for the same manufacturer PDFs on every job?</h2>
+      <p>Right now, everything clears when you close this tab. We are building a lightweight <strong>$49/month flat</strong> Pro version for small subcontractors—unlimited projects, zero per-seat enterprise bloat.</p>
+
+      <div class="pro-perks">
+        <div class="perk">
+          <strong>Saved Product Library</strong>
+          Upload your go-to spec sheets once. Check 5 boxes on your next job and export in 15 seconds.
+        </div>
+        <div class="perk">
+          <strong>Saved Company Branding</strong>
+          Your logo, contact info, and cover sheet layout stay saved automatically for every bid.
+        </div>
+        <div class="perk">
+          <strong>Submittal History Log</strong>
+          Track every packet sent, revision numbers (Rev 0, Rev 1), and approval status in one place.
+        </div>
+      </div>
+
+      <form id="waitlistForm" class="waitlist-form">
+        <input type="email" id="waitlistEmail" placeholder="Enter your work email for early access..." required />
+        <select id="waitlistTrade">
+          <option value="">Select your trade (optional)</option>
+          <option value="Electrical">Electrical</option>
+          <option value="HVAC / Mechanical">HVAC / Mechanical</option>
+          <option value="Plumbing">Plumbing</option>
+          <option value="Doors / Glazing">Doors &amp; Glazing</option>
+          <option value="Flooring / Painting">Flooring / Painting</option>
+          <option value="General / Other">Other Trade</option>
+        </select>
+        <button type="submit" class="btn-amber">Join Pro Waitlist</button>
+      </form>
+      <div id="waitlistMsg" class="waitlist-msg"></div>
+    </section>
+  </main>
+
+  <script>
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mdezybed";
+
+    const attachedFiles = [];
+    let logoData = null; // { bytes: Uint8Array, type: 'png' | 'jpg' }
+
+    // Set default date to today
+    document.getElementById("submittalDate").valueAsDate = new Date();
+
+    const dropzone = document.getElementById("dropzone");
+    const pdfInput = document.getElementById("pdfInput");
+    const fileListEl = document.getElementById("fileList");
+    const logoInput = document.getElementById("logoInput");
+    const logoPreview = document.getElementById("logoPreview");
+    const generateBtn = document.getElementById("generateBtn");
+    const demoBtn = document.getElementById("demoBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function showStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = "status-box " + type;
+    }
+
+    function clearStatus() {
+      statusBox.className = "status-box";
+      statusBox.textContent = "";
+    }
+
+    // Fill sample data for quick testing
+    demoBtn.addEventListener("click", () => {
+      document.getElementById("projectName").value = "Riverside Medical Plaza - Phase 2";
+      document.getElementById("projectNumber").value = "Job #2026-104 | Austin, TX";
+      document.getElementById("specSection").value = "26 51 00 - Interior Lighting";
+      document.getElementById("submittalNo").value = "SUB-004 (Rev 0)";
+      document.getElementById("subcontractor").value = "Apex Electrical Contractors LLC";
+      document.getElementById("subContact").value = "Daniel Brooks | daniel@apexelectric.com | (512) 555-0194";
+      document.getElementById("gcName").value = "Summit Commercial Builders — Attn: Project Manager";
+      document.getElementById("notes").value = "All fixtures submitted per electrical drawings E-101 through E-108. UL listed and Buy America compliant. No deviations noted.";
+      showStatus("Sample project info filled in. Attach 1 or more PDFs (or generate just the Cover Sheet) to test!", "success");
+    });
+
+    // Handle optional logo upload
+    logoInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        logoData = null;
+        logoPreview.style.display = "none";
+        return;
+      }
+      const isPng = file.type === "image/png";
+      const isJpg = file.type === "image/jpeg" || file.type === "image/jpg";
+      if (!isPng && !isJpg) {
+        showStatus("Please upload a PNG or JPG image for the logo.", "error");
+        logoInput.value = "";
+        return;
+      }
+      const buffer = await file.arrayBuffer();
+      logoData = {
+        bytes: new Uint8Array(buffer),
+        type: isPng ? "png" : "jpg"
+      };
+      logoPreview.src = URL.createObjectURL(file);
+      logoPreview.style.display = "inline-block";
+    });
+
+    // Dropzone click & drag events
+    dropzone.addEventListener("click", () => pdfInput.click());
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+
+    pdfInput.addEventListener("change", (e) => {
+      handleFiles(e.target.files);
+      pdfInput.value = "";
+    });
+
+    async function handleFiles(fileList) {
+      clearStatus();
+      for (const file of fileList) {
+        if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+          showStatus(`Skipped "${file.name}" — only PDF files are supported.`, "error");
+          continue;
+        }
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const bytes = new Uint8Array(arrayBuffer);
+          const pdfDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+          const pageCount = pdfDoc.getPageCount();
+          const cleanTitle = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+
+          attachedFiles.push({
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+            fileName: file.name,
+            title: cleanTitle,
+            sizeKB: Math.max(1, Math.round(file.size / 1024)),
+            pageCount,
+            bytes
+          });
+        } catch (err) {
+          showStatus(`Could not read "${file.name}". It may be password-protected or corrupted.`, "error");
+        }
+      }
+      renderFileList();
+    }
+
+    function renderFileList() {
+      fileListEl.innerHTML = "";
+      if (attachedFiles.length === 0) return;
+
+      attachedFiles.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+
+        const orderEl = document.createElement("div");
+        orderEl.className = "file-order";
+        orderEl.textContent = `${index + 1}.`;
+
+        const infoEl = document.createElement("div");
+        infoEl.className = "file-info";
+
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.className = "file-title-input";
+        titleInput.value = item.title;
+        titleInput.title = "Edit how this document appears in the Table of Contents";
+        titleInput.addEventListener("input", (e) => {
+          item.title = e.target.value;
+        });
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "file-meta";
+        metaEl.textContent = `${item.fileName} • ${item.pageCount} page${item.pageCount === 1 ? "" : "s"} • ${item.sizeKB} KB`;
+
+        infoEl.appendChild(titleInput);
+        infoEl.appendChild(metaEl);
+
+        const actionsEl = document.createElement("div");
+        actionsEl.className = "file-actions";
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "btn-icon";
+        upBtn.textContent = "↑";
+        upBtn.title = "Move Up";
+        upBtn.disabled = index === 0;
+        upBtn.addEventListener("click", () => {
+          [attachedFiles[index - 1], attachedFiles[index]] = [attachedFiles[index], attachedFiles[index - 1]];
+          renderFileList();
+        });
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "btn-icon";
+        downBtn.textContent = "↓";
+        downBtn.title = "Move Down";
+        downBtn.disabled = index === attachedFiles.length - 1;
+        downBtn.addEventListener("click", () => {
+          [attachedFiles[index + 1], attachedFiles[index]] = [attachedFiles[index], attachedFiles[index + 1]];
+          renderFileList();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-icon remove";
+        delBtn.textContent = "✕";
+        delBtn.title = "Remove";
+        delBtn.addEventListener("click", () => {
+          attachedFiles.splice(index, 1);
+          renderFileList();
+        });
+
+        actionsEl.appendChild(upBtn);
+        actionsEl.appendChild(downBtn);
+        actionsEl.appendChild(delBtn);
+
+        row.appendChild(orderEl);
+        row.appendChild(infoEl);
+        row.appendChild(actionsEl);
+        fileListEl.appendChild(row);
+      });
+    }
+
+    // Helper: wrap text to fit maxWidth in PDF
+    function wrapText(text, font, fontSize, maxWidth) {
+      const words = (text || "").replace(/\s+/g, " ").trim().split(" ");
+      const lines = [];
+      let currentLine = "";
+
+      for (const word of words) {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        if (font.widthOfTextAtSize(testLine, fontSize) <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    // Helper: sanitize text for WinAnsi encoding in standard PDF fonts
+    function safeText(str) {
+      return (str || "").replace(/[^\x20-\x7E]/g, "-").trim();
+    }
+
+    // Build Cover Sheet + Merge PDFs
+    generateBtn.addEventListener("click", async () => {
+      clearStatus();
+      const projectName = safeText(document.getElementById("projectName").value) || "Untitled Project";
+      const projectNumber = safeText(document.getElementById("projectNumber").value) || "-";
+      const specSection = safeText(document.getElementById("specSection").value) || "-";
+      const submittalNo = safeText(document.getElementById("submittalNo").value) || "SUB-001";
+      const submittalDate = safeText(document.getElementById("submittalDate").value) || new Date().toISOString().slice(0, 10);
+      const subcontractor = safeText(document.getElementById("subcontractor").value) || "-";
+      const subContact = safeText(document.getElementById("subContact").value) || "-";
+      const gcName = safeText(document.getElementById("gcName").value) || "-";
+      const notes = safeText(document.getElementById("notes").value);
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Building PDF Packet...";
+
+      try {
+        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const mergedPdf = await PDFDocument.create();
+        const fontRegular = await mergedPdf.embedFont(StandardFonts.Helvetica);
+        const fontBold = await mergedPdf.embedFont(StandardFonts.HelveticaBold);
+
+        // US Letter dimensions (612 x 792 pt)
+        const page = mergedPdf.addPage([612, 792]);
+        const margin = 44;
+        const contentWidth = 612 - margin * 2;
+
+        const cNavy = rgb(0.04, 0.09, 0.17);
+        const cSlate = rgb(0.28, 0.33, 0.41);
+        const cBorder = rgb(0.8, 0.84, 0.88);
+        const cBgLight = rgb(0.96, 0.97, 0.98);
+        const cOrange = rgb(0.98, 0.45, 0.09);
+
+        // Top Navy Banner
+        page.drawRectangle({ x: 0, y: 716, width: 612, height: 76, color: cNavy });
+        page.drawRectangle({ x: 0, y: 712, width: 612, height: 4, color: cOrange });
+
+        page.drawText("SUBMITTAL TRANSMITTAL", {
+          x: margin,
+          y: 752,
+          size: 20,
+          font: fontBold,
+          color: rgb(1, 1, 1)
+        });
+
+        page.drawText(`SUBMITTAL #: ${submittalNo}   |   DATE: ${submittalDate}`, {
+          x: margin,
+          y: 731,
+          size: 10,
+          font: fontRegular,
+          color: rgb(0.8, 0.85, 0.9)
+        });
+
+        // Optional Logo in Top-Right of Banner
+        if (logoData) {
+          try {
+            const img = logoData.type === "png"
+              ? await mergedPdf.embedPng(logoData.bytes)
+              : await mergedPdf.embedJpg(logoData.bytes);
+            const maxW = 120;
+            const maxH = 48;
+            const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            page.drawImage(img, {
+              x: 612 - margin - drawW,
+              y: 716 + (76 - drawH) / 2,
+              width: drawW,
+              height: drawH
+            });
+          } catch (logoErr) {
+            console.warn("Logo skipped:", logoErr);
+          }
+        }
+
+        // Metadata Box
+        let y = 694;
+        const boxHeight = 132;
+        page.drawRectangle({
+          x: margin,
+          y: y - boxHeight,
+          width: contentWidth,
+          height: boxHeight,
+          color: cBgLight,
+          borderColor: cBorder,
+          borderWidth: 1
+        });
+
+        const leftX = margin + 14;
+        const rightX = margin + contentWidth / 2 + 10;
+
+        function drawField(x, topY, label, value) {
+          page.drawText(label.toUpperCase(), {
+            x,
+            y: topY,
+            size: 7.5,
+            font: fontBold,
+            color: cSlate
+          });
+          const truncated = value.length > 42 ? value.slice(0, 39) + "..." : value;
+          page.drawText(truncated, {
+            x,
+            y: topY - 13,
+            size: 10,
+            font: fontBold,
+            color: cNavy
+          });
+        }
+
+        drawField(leftX, y - 18, "Project Name", projectName);
+        drawField(leftX, y - 58, "Project # / Location", projectNumber);
+        drawField(leftX, y - 98, "Spec Section", specSection);
+
+        drawField(rightX, y - 18, "Submitted By (Subcontractor)", subcontractor);
+        drawField(rightX, y - 58, "Contact Info", subContact);
+        drawField(rightX, y - 98, "Submitted To (GC / Architect)", gcName);
+
+        // Vertical divider inside metadata box
+        page.drawLine({
+          start: { x: margin + contentWidth / 2, y: y - 10 },
+          end: { x: margin + contentWidth / 2, y: y - boxHeight + 10 },
+          thickness: 1,
+          color: cBorder
+        });
+
+        // Table of Contents Section
+        y = y - boxHeight - 28;
+        const totalAttachedPages = attachedFiles.reduce((sum, f) => sum + f.pageCount, 0);
+        const totalPacketPages = 1 + totalAttachedPages;
+
+        page.drawText(`INCLUDED PRODUCT DATA / CUT SHEETS (${attachedFiles.length} Document${attachedFiles.length === 1 ? "" : "s"} - ${totalPacketPages} Total Pages)`, {
+          x: margin,
+          y,
+          size: 10,
+          font: fontBold,
+          color: cNavy
+        });
+
+        y -= 10;
+        // Table Header
+        page.drawRectangle({ x: margin, y: y - 20, width: contentWidth, height: 20, color: cNavy });
+        page.drawText("#", { x: margin + 8, y: y - 14, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText("DOCUMENT / SPEC TITLE", { x: margin + 32, y: y - 14, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText("PAGES", { x: margin + 410, y: y - 14, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText("START PG", { x: margin + 468, y: y - 14, size: 8.5, font: fontBold, color: rgb(1, 1, 1) });
+
+        y -= 20;
+
+        if (attachedFiles.length === 0) {
+          page.drawRectangle({ x: margin, y: y - 24, width: contentWidth, height: 24, borderColor: cBorder, borderWidth: 0.75 });
+          page.drawText("Cover sheet only - no product cut sheets attached.", {
+            x: margin + 12,
+            y: y - 16,
+            size: 9.5,
+            font: fontRegular,
+            color: cSlate
+          });
+          y -= 24;
+        } else {
+          let currentStartPage = 2;
+          const maxRows = 11;
+          const visibleFiles = attachedFiles.slice(0, maxRows);
+
+          visibleFiles.forEach((item, i) => {
+            const rowH = 22;
+            if (i % 2 === 1) {
+              page.drawRectangle({ x: margin, y: y - rowH, width: contentWidth, height: rowH, color: cBgLight });
+            }
+            page.drawLine({
+              start: { x: margin, y: y - rowH },
+              end: { x: margin + contentWidth, y: y - rowH },
+              thickness: 0.5,
+              color: cBorder
+            });
+
+            const cleanItemTitle = safeText(item.title || item.fileName);
+            const displayTitle = cleanItemTitle.length > 62 ? cleanItemTitle.slice(0, 59) + "..." : cleanItemTitle;
+
+            page.drawText(String(i + 1), { x: margin + 8, y: y - 15, size: 9, font: fontBold, color: cSlate });
+            page.drawText(displayTitle, { x: margin + 32, y: y - 15, size: 9, font: fontRegular, color: cNavy });
+            page.drawText(String(item.pageCount), { x: margin + 418, y: y - 15, size: 9, font: fontRegular, color: cNavy });
+            page.drawText(`Page ${currentStartPage}`, { x: margin + 468, y: y - 15, size: 9, font: fontBold, color: cNavy });
+
+            currentStartPage += item.pageCount;
+            y -= rowH;
+          });
+
+          if (attachedFiles.length > maxRows) {
+            const extra = attachedFiles.length - maxRows;
+            page.drawText(`+ ${extra} additional document${extra === 1 ? "" : "s"} appended in order below.`, {
+              x: margin + 8,
+              y: y - 15,
+              size: 8.5,
+              font: fontBold,
+              color: cSlate
+            });
+            y -= 20;
+          }
+        }
+
+        // Notes Box (if notes entered)
+        if (notes) {
+          const notesTop = Math.min(y - 18, 250);
+          page.drawText("SUBCONTRACTOR NOTES / REMARKS:", {
+            x: margin,
+            y: notesTop,
+            size: 8.5,
+            font: fontBold,
+            color: cNavy
+          });
+          const noteLines = wrapText(notes, fontRegular, 9, contentWidth - 16).slice(0, 3);
+          noteLines.forEach((line, idx) => {
+            page.drawText(line, {
+              x: margin,
+              y: notesTop - 14 - idx * 12,
+              size: 9,
+              font: fontRegular,
+              color: cSlate
+            });
+          });
+        }
+
+        // Architect / GC Review Stamp Box (Fixed near bottom)
+        const stampTop = 165;
+        const stampH = 108;
+        page.drawRectangle({
+          x: margin,
+          y: stampTop - stampH,
+          width: contentWidth,
+          height: stampH,
+          borderColor: cNavy,
+          borderWidth: 1.5
+        });
+
+        page.drawRectangle({
+          x: margin,
+          y: stampTop - 22,
+          width: contentWidth,
+          height: 22,
+          color: cBgLight,
+          borderColor: cNavy,
+          borderWidth: 1
+        });
+
+        page.drawText("ARCHITECT / GENERAL CONTRACTOR REVIEW STAMP", {
+          x: margin + 12,
+          y: stampTop - 15,
+          size: 9,
+          font: fontBold,
+          color: cNavy
+        });
+
+        const checks = [
+          { label: "APPROVED", x: margin + 16 },
+          { label: "APPROVED AS NOTED", x: margin + 120 },
+          { label: "REVISE & RESUBMIT", x: margin + 275 },
+          { label: "REJECTED", x: margin + 425 }
+        ];
+
+        checks.forEach((chk) => {
+          page.drawRectangle({
+            x: chk.x,
+            y: stampTop - 48,
+            width: 11,
+            height: 11,
+            borderColor: cNavy,
+            borderWidth: 1
+          });
+          page.drawText(chk.label, {
+            x: chk.x + 16,
+            y: stampTop - 46,
+            size: 8.5,
+            font: fontBold,
+            color: cNavy
+          });
+        });
+
+        page.drawText("Reviewed By: ________________________________________", {
+          x: margin + 16,
+          y: stampTop - 88,
+          size: 9,
+          font: fontRegular,
+          color: cSlate
+        });
+
+        page.drawText("Date: ___________________", {
+          x: margin + 355,
+          y: stampTop - 88,
+          size: 9,
+          font: fontRegular,
+          color: cSlate
+        });
+
+        // Footer
+        page.drawText(`Page 1 of ${totalPacketPages}  |  Submittal Packet Generated ${submittalDate}`, {
+          x: margin,
+          y: 28,
+          size: 8,
+          font: fontRegular,
+          color: cSlate
+        });
+
+        // Append all attached PDFs in exact order
+        for (const item of attachedFiles) {
+          const srcPdf = await PDFDocument.load(item.bytes, { ignoreEncryption: true });
+          const copiedPages = await mergedPdf.copyPages(srcPdf, srcPdf.getPageIndices());
+          copiedPages.forEach((p) => mergedPdf.addPage(p));
+        }
+
+        // Save and trigger download
+        const finalBytes = await mergedPdf.save();
+        const blob = new Blob([finalBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+
+        const safeFileName = `Submittal_${submittalNo}_${projectName}`
+          .replace(/[^a-zA-Z0-9_-]+/g, "_")
+          .replace(/_+/g, "_")
+          .slice(0, 80) + ".pdf";
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = safeFileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+        const finalKB = Math.max(1, Math.round(finalBytes.length / 1024));
+        showStatus(`Done! Downloaded "${safeFileName}" (${totalPacketPages} total pages, ${finalKB} KB).`, "success");
+      } catch (err) {
+        console.error(err);
+        showStatus("Something went wrong while building the PDF. Make sure none of the attached PDFs are locked with a password.", "error");
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate & Download Merged PDF";
+      }
+    });
+
+    // Pro Waitlist Form Handler
+    const waitlistForm = document.getElementById("waitlistForm");
+    const waitlistMsg = document.getElementById("waitlistMsg");
+
+    waitlistForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("waitlistEmail").value.trim();
+      const trade = document.getElementById("waitlistTrade").value || "Not specified";
+      if (!email) return;
+
+      waitlistMsg.style.display = "block";
+      waitlistMsg.style.color = "#fcd34d";
+      waitlistMsg.textContent = "Submitting...";
+
+      if (FORMSPREE_ENDPOINT) {
+        try {
+          const res = await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ email, trade, source: "Submittal Merger Free Tool" })
+          });
+          if (res.ok) {
+            waitlistMsg.style.color = "#4ade80";
+            waitlistMsg.textContent = "You're on the early access list! We'll email you when the Pro Library opens.";
+            waitlistForm.reset();
+          } else {
+            throw new Error("Formspree error");
+          }
+        } catch (err) {
+          waitlistMsg.style.color = "#f87171";
+          waitlistMsg.textContent = "Could not submit right now. Please try again in a moment.";
+        }
+      } else {
+        const saved = JSON.parse(localStorage.getItem("submittal_waitlist") || "[]");
+        saved.push({ email, trade, date: new Date().toISOString() });
+        localStorage.setItem("submittal_waitlist", JSON.stringify(saved));
+        waitlistMsg.style.color = "#4ade80";
+        waitlistMsg.textContent = "You're on the list!";
+        waitlistForm.reset();
+      }
+    });
+  </script>
+</body>
+</html>
